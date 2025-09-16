@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale-1.0">
+    <title>Rock Paper Scissors</title>
+    <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game_styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Rock Paper Scissors</h1>
+    </header>
+
+    <div class="choices">
+        <div class="choice" id="rock">
+            <p>✊</p>
+        </div>
+        <div class="choice" id="paper">
+            <p>✋</p>
+        </div>
+        <div class="choice" id="scissors">
+            <p>✌️</p>
+        </div>
+    </div>
+
+    <p id="action-message">Make your move.</p>
+
+    <div id="result">
+        <h2>Result</h2>
+        <p id="result-text">Who will win?</p>
+        <div class="result-details">
+            <p>You chose: <span id="user-choice-text">-</span></p>
+            <p>Computer chose: <span id="computer-choice-text">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const choices = document.querySelectorAll('.choice');
+            const resultText = document.getElementById('result-text');
+            const userChoiceText = document.getElementById('user-choice-text');
+            const computerChoiceText = document.getElementById('computer-choice-text');
+
+            choices.forEach(choice => choice.addEventListener('click', async () => {
+                const userChoice = choice.id;
+                
+                const response = await fetch('/play', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ choice: userChoice })
+                });
+
+                const data = await response.json();
+                
+                resultText.textContent = data.result;
+                userChoiceText.textContent = data.user_choice;
+                computerChoiceText.textContent = data.computer_choice;
+            }));
+        });
+    </script>
+</body>
+</html>
